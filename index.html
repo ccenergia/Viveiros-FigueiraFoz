@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo de Autonomia Energética – Viveiros</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Professional color scheme */
+            --primary-blue: #1f4e79;
+            --secondary-blue: #2e5f8a;
+            --accent-green: #2d8f47;
+            --light-green: #e8f5e8;
+            --gray-light: #f8f9fa;
+            --gray-medium: #6c757d;
+            --gray-dark: #343a40;
+            --white: #ffffff;
+            --orange: #ff6b35;
+            --red: #dc3545;
+            
+            /* Typography */
+            --font-family: 'Segoe UI', 'Arial', sans-serif;
+            --font-size-small: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-large: 1.25rem;
+            --font-size-xl: 1.5rem;
+            --font-size-xxl: 2rem;
+            --font-size-title: 2.5rem;
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: var(--gray-dark);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            width: 90vw;
+            max-width: 1200px;
+            height: 85vh;
+            background: var(--white);
+            border-radius: 16px;
+            padding: var(--spacing-xl);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide-header {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 3px solid var(--accent-green);
+            padding-bottom: var(--spacing-md);
+        }
+
+        .slide-title {
+            font-size: var(--font-size-xl);
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .slide-subtitle {
+            font-size: var(--font-size-base);
+            color: var(--gray-medium);
+            font-weight: 500;
+        }
+
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            background: rgba(255, 255, 255, 0.95);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            transition: var(--transition-fast);
+            min-width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary-blue);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            background: var(--gray-medium);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--primary-blue);
+            padding: 0 var(--spacing-sm);
+        }
+
+        /* Content styling */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .metric-card {
+            background: var(--light-green);
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            border-left: 5px solid var(--accent-green);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-title {
+            font-size: var(--font-size-large);
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .metric-value {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .metric-description {
+            font-size: var(--font-size-small);
+            color: var(--gray-medium);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .content-card {
+            background: var(--white);
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-sm);
+            font-size: var(--font-size-large);
+            font-weight: bold;
+        }
+
+        .icon-target {
+            background: var(--light-green);
+            color: var(--accent-green);
+        }
+
+        .icon-strategy {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .icon-challenge {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: var(--spacing-md) 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: var(--spacing-sm);
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: var(--primary-blue);
+            color: var(--white);
+            font-weight: 600;
+            font-size: var(--font-size-small);
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight-row {
+            background: var(--light-green) !important;
+            font-weight: 600;
+        }
+
+        .good-value {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .attention-value {
+            color: var(--orange);
+            font-weight: 600;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: var(--spacing-md) 0;
+            padding: var(--spacing-sm);
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, var(--light-green) 0%, #ffffff 100%);
+            padding: var(--spacing-lg);
+            border-radius: 16px;
+            border: 2px solid var(--accent-green);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-title {
+            font-size: var(--font-size-large);
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+        }
+
+        .checkmark {
+            color: var(--accent-green);
+            margin-right: var(--spacing-xs);
+            font-size: var(--font-size-xl);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .kpi-quadrant {
+            background: var(--white);
+            padding: var(--spacing-lg);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .gauge {
+            width: 120px;
+            height: 60px;
+            margin: 0 auto var(--spacing-sm);
+            position: relative;
+        }
+
+        .gauge-fill {
+            width: 120px;
+            height: 60px;
+            background: conic-gradient(from 180deg, var(--accent-green) 0deg, var(--accent-green) calc(var(--percentage) * 1.8deg), #e9ecef calc(var(--percentage) * 1.8deg));
+            border-radius: 120px 120px 0 0;
+        }
+
+        .conclusions-list {
+            list-style: none;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .conclusions-list li {
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+        }
+
+        .conclusions-list li:before {
+            content: "✓";
+            color: var(--accent-green);
+            font-weight: bold;
+            margin-right: var(--spacing-sm);
+        }
+
+        .next-steps {
+            background: var(--light-green);
+            padding: var(--spacing-lg);
+            border-radius: 12px;
+            margin-top: var(--spacing-lg);
+        }
+
+        .timeline-item {
+            padding: var(--spacing-sm) 0;
+            border-left: 3px solid var(--accent-green);
+            padding-left: var(--spacing-md);
+            margin-left: var(--spacing-md);
+        }
+
+        /* Title slide specific styling */
+        .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-title {
+            font-size: var(--font-size-title);
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: var(--spacing-md);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: var(--font-size-xl);
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .company-info {
+            background: var(--light-green);
+            padding: var(--spacing-lg);
+            border-radius: 16px;
+            margin-top: var(--spacing-xl);
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                width: 95vw;
+                height: 90vh;
+                padding: var(--spacing-md);
+            }
+            
+            .metrics-grid,
+            .content-grid,
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .solution-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-title {
+                font-size: var(--font-size-xxl);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active title-slide">
+            <h1 class="main-title">Estudo de Autonomia Energética – Viveiros</h1>
+            <p class="subtitle">Figueira da Foz</p>
+            <div class="company-info">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">CCENERGIA</h3>
+                <p><strong>Responsável Técnico:</strong> Eng. José Coelho</p>
+                <p><strong>Data:</strong> Outubro 2025</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Sumário Executivo -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Sumário Executivo</h2>
+                <p class="slide-subtitle">Principais indicadores do projeto</p>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">Meta de Autonomia</div>
+                    <div class="metric-value">≥95%</div>
+                    <div class="metric-description">Em ambas as instalações</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Solução Técnica</div>
+                    <div class="metric-value">PV + Baterias</div>
+                    <div class="metric-description">Sistemas híbridos modulares</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Investimento Total</div>
+                    <div class="metric-value">253.420 €</div>
+                    <div class="metric-description">Ambas as instalações</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">ROI Médio</div>
+                    <div class="metric-value">6,25%</div>
+                    <div class="metric-description">Payback ~16 anos</div>
+                </div>
+            </div>
+            <div class="content-card" style="margin-top: var(--spacing-lg); text-align: center;">
+                <h3 style="color: var(--accent-green); margin-bottom: var(--spacing-sm);">Benefícios Esperados</h3>
+                <p style="font-size: var(--font-size-large); font-weight: 600;">Redução &gt;95% da dependência da rede elétrica</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Contexto Climático -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Contexto: Clima de Figueira da Foz</h2>
+                <p class="slide-subtitle">Condições climáticas para geração solar</p>
+            </div>
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-target">🌡️</div>
+                        <h3>Temperatura</h3>
+                    </div>
+                    <p><strong>Média anual:</strong> 15-20°C</p>
+                    <p>Condições ideais para eficiência dos painéis fotovoltaicos</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-strategy">☔</div>
+                        <h3>Precipitação</h3>
+                    </div>
+                    <p><strong>Anual:</strong> 800-1150 mm</p>
+                    <p>Distribuição sazonal típica do clima mediterrânico</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-target">☀️</div>
+                        <h3>Insolação</h3>
+                    </div>
+                    <p><strong>Mensal:</strong> 140-300 h/mês</p>
+                    <p>Pico no verão, mínimo no inverno</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Perfis de Carga -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Perfis de Carga das Instalações</h2>
+                <p class="slide-subtitle">Caracterização do consumo energético</p>
+            </div>
+            <div class="solution-cards">
+                <div class="solution-card">
+                    <h3 class="solution-title">Instalação 1+2</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-top: var(--spacing-md);">
+                        <div><strong>Consumo Anual:</strong> 41,2 MWh</div>
+                        <div><strong>Consumo Diário:</strong> 112 kWh</div>
+                        <div><strong>Pico Horário:</strong> 14,3 kW</div>
+                        <div><strong>PV Existente:</strong> 0 kWp</div>
+                    </div>
+                </div>
+                <div class="solution-card">
+                    <h3 class="solution-title">Instalação 3</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-top: var(--spacing-md);">
+                        <div><strong>Consumo Anual:</strong> 37,7 MWh</div>
+                        <div><strong>Consumo Diário:</strong> 103 kWh</div>
+                        <div><strong>Pico Horário:</strong> 25 kW</div>
+                        <div><strong>PV Existente:</strong> 17,4 kWp</div>
+                    </div>
+                    <p style="margin-top: var(--spacing-sm); color: var(--accent-green); font-weight: 600;">Produção PV existente: 25,6 MWh/ano</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Objetivos e Desafios -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Objetivos e Desafios</h2>
+                <p class="slide-subtitle">Definição estratégica do projeto</p>
+            </div>
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-target">🎯</div>
+                        <h3>Objetivos</h3>
+                    </div>
+                    <ul style="margin-top: var(--spacing-sm); padding-left: var(--spacing-md);">
+                        <li>Autonomia energética ≥95%</li>
+                        <li>Maximizar autoconsumo</li>
+                        <li>Minimizar investimento e otimizar ROI</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-strategy">💡</div>
+                        <h3>Estratégias</h3>
+                    </div>
+                    <ul style="margin-top: var(--spacing-sm); padding-left: var(--spacing-md);">
+                        <li>Sistemas híbridos PV + baterias</li>
+                        <li>Flexibilização de cargas</li>
+                        <li>Gestão inteligente de energia</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-challenge">⚠️</div>
+                        <h3>Desafios</h3>
+                    </div>
+                    <ul style="margin-top: var(--spacing-sm); padding-left: var(--spacing-md);">
+                        <li>Variabilidade solar sazonal</li>
+                        <li>Capacidade de armazenamento</li>
+                        <li>Limites de injeção na rede</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Pressupostos da Simulação -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Pressupostos da Simulação</h2>
+                <p class="slide-subtitle">Parâmetros técnicos e económicos</p>
+            </div>
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Pressupostos Técnicos</h3>
+                    <ul style="padding-left: var(--spacing-md);">
+                        <li><strong>Perfil PV:</strong> 1.470 kWh/kWp/ano</li>
+                        <li><strong>Baterias:</strong> Modular LFP acoplada em DC</li>
+                        <li><strong>Eficiência:</strong> 90%</li>
+                        <li><strong>DoD:</strong> 90%</li>
+                        <li><strong>Despacho:</strong> PV → Carga → Bateria → Rede</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Pressupostos Económicos</h3>
+                    <ul style="padding-left: var(--spacing-md);">
+                        <li><strong>Preço compra:</strong> 0,20 €/kWh</li>
+                        <li><strong>Preço venda:</strong> 0,08 €/kWh</li>
+                        <li><strong>Custo PV:</strong> 800 €/kWp turnkey</li>
+                        <li><strong>Custo bateria:</strong> 350 €/kWh</li>
+                        <li><strong>BOP &amp; integração:</strong> 10.000 €</li>
+                        <li><strong>O&amp;M:</strong> 1,5% (PV), 1,0% (baterias)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Metodologia de Análise -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Metodologia de Análise de Cenários</h2>
+                <p class="slide-subtitle">Abordagem sistemática para otimização</p>
+            </div>
+            <div class="content-card" style="margin-bottom: var(--spacing-lg);">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">5 Cenários Avaliados</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div style="text-align: center; padding: var(--spacing-sm); background: var(--light-green); border-radius: 8px;">
+                        <strong>Maior Autonomia</strong><br>
+                        <small>Maximiza independência</small>
+                    </div>
+                    <div style="text-align: center; padding: var(--spacing-sm); background: var(--light-green); border-radius: 8px;">
+                        <strong>Maior Autoconsumo</strong><br>
+                        <small>Otimiza utilização PV</small>
+                    </div>
+                    <div style="text-align: center; padding: var(--spacing-sm); background: var(--light-green); border-radius: 8px;">
+                        <strong>Menor Injeção</strong><br>
+                        <small>Reduz excedentes</small>
+                    </div>
+                    <div style="text-align: center; padding: var(--spacing-sm); background: var(--light-green); border-radius: 8px;">
+                        <strong>Melhor ROI</strong><br>
+                        <small>Maximiza retorno</small>
+                    </div>
+                    <div style="text-align: center; padding: var(--spacing-sm); background: var(--light-green); border-radius: 8px;">
+                        <strong>Menor Investimento</strong><br>
+                        <small>Minimiza CAPEX</small>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Critérios de Avaliação</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md);">
+                    <div>
+                        <p><strong>Técnicos:</strong></p>
+                        <ul style="padding-left: var(--spacing-md); margin-top: var(--spacing-xs);">
+                            <li>% Autonomia</li>
+                            <li>% Autoconsumo</li>
+                            <li>Injeção na rede</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p><strong>Económicos:</strong></p>
+                        <ul style="padding-left: var(--spacing-md); margin-top: var(--spacing-xs);">
+                            <li>ROI (%)</li>
+                            <li>Payback (anos)</li>
+                            <li>CAPEX (€)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Cenários Instalação 1+2 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Cenários – Instalação 1+2</h2>
+                <p class="slide-subtitle">Análise comparativa de alternativas</p>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cenário</th>
+                            <th>PV (kWp)</th>
+                            <th>Bateria (kWh)</th>
+                            <th>Autonomia (%)</th>
+                            <th>Autoconsumo (%)</th>
+                            <th>Injeção (kWh)</th>
+                            <th>ROI (%)</th>
+                            <th>CAPEX (€)</th>
+                            <th>Payback (anos)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Maior Autonomia</td>
+                            <td>50</td>
+                            <td>200</td>
+                            <td class="good-value">99</td>
+                            <td>65</td>
+                            <td class="attention-value">45.000</td>
+                            <td>5</td>
+                            <td>130.000</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>Maior Autoconsumo</td>
+                            <td>35</td>
+                            <td>50</td>
+                            <td>92</td>
+                            <td class="good-value">82</td>
+                            <td class="good-value">10.000</td>
+                            <td class="good-value">10</td>
+                            <td>80.000</td>
+                            <td>10</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Menor Injeção ⭐</strong></td>
+                            <td>40</td>
+                            <td>150</td>
+                            <td class="good-value">95</td>
+                            <td>70</td>
+                            <td class="good-value">8.000</td>
+                            <td>7</td>
+                            <td>110.000</td>
+                            <td>14,3</td>
+                        </tr>
+                        <tr>
+                            <td>Melhor ROI</td>
+                            <td>30</td>
+                            <td>60</td>
+                            <td>90</td>
+                            <td>75</td>
+                            <td>12.000</td>
+                            <td class="good-value">12</td>
+                            <td>70.000</td>
+                            <td>8,3</td>
+                        </tr>
+                        <tr>
+                            <td>Menor Investimento</td>
+                            <td>25</td>
+                            <td>40</td>
+                            <td>88</td>
+                            <td>72</td>
+                            <td>15.000</td>
+                            <td class="good-value">11</td>
+                            <td class="good-value">60.000</td>
+                            <td>9,1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="text-align: center; margin-top: var(--spacing-md); font-style: italic; color: var(--gray-medium);">⭐ Cenário recomendado para cumprimento de objetivos</p>
+        </div>
+
+        <!-- Slide 9: Cenários Instalação 3 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Cenários – Instalação 3</h2>
+                <p class="slide-subtitle">Análise considerando PV existente (17,4 kWp)</p>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cenário</th>
+                            <th>PV Total (kWp)</th>
+                            <th>Bateria (kWh)</th>
+                            <th>Autonomia (%)</th>
+                            <th>Autoconsumo (%)</th>
+                            <th>Injeção (kWh)</th>
+                            <th>ROI (%)</th>
+                            <th>CAPEX (€)</th>
+                            <th>Payback (anos)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Maior Autonomia</td>
+                            <td>45</td>
+                            <td>200</td>
+                            <td class="good-value">98</td>
+                            <td>70</td>
+                            <td>25.000</td>
+                            <td>6</td>
+                            <td>120.000</td>
+                            <td>16,7</td>
+                        </tr>
+                        <tr>
+                            <td>Maior Autoconsumo</td>
+                            <td>30</td>
+                            <td>50</td>
+                            <td>90</td>
+                            <td class="good-value">80</td>
+                            <td class="good-value">8.000</td>
+                            <td class="good-value">12</td>
+                            <td>60.000</td>
+                            <td>8,3</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Menor Injeção ⭐</strong></td>
+                            <td>38</td>
+                            <td>150</td>
+                            <td class="good-value">95</td>
+                            <td>75</td>
+                            <td class="good-value">10.000</td>
+                            <td>8</td>
+                            <td>90.000</td>
+                            <td>12,5</td>
+                        </tr>
+                        <tr>
+                            <td>Melhor ROI</td>
+                            <td>32</td>
+                            <td>60</td>
+                            <td>92</td>
+                            <td>77</td>
+                            <td>9.000</td>
+                            <td class="good-value">14</td>
+                            <td>65.000</td>
+                            <td>7,1</td>
+                        </tr>
+                        <tr>
+                            <td>Menor Investimento</td>
+                            <td>27</td>
+                            <td>40</td>
+                            <td>88</td>
+                            <td>72</td>
+                            <td>12.000</td>
+                            <td class="good-value">10</td>
+                            <td class="good-value">55.000</td>
+                            <td>10</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="text-align: center; margin-top: var(--spacing-md); font-style: italic; color: var(--gray-medium);">⭐ Cenário recomendado para cumprimento de objetivos</p>
+        </div>
+
+        <!-- Slide 10: Comparação Visual -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Comparação Visual: Autonomia vs ROI</h2>
+                <p class="slide-subtitle">Análise gráfica de todos os cenários</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="autonomyChart"></canvas>
+            </div>
+            <p style="text-align: center; margin-top: var(--spacing-md); color: var(--gray-medium);">Os pontos destacados representam os cenários recomendados para cada instalação</p>
+        </div>
+
+        <!-- Slide 11: Soluções Recomendadas -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Soluções Recomendadas</h2>
+                <p class="slide-subtitle">Configurações otimizadas por instalação</p>
+            </div>
+            <div class="solution-cards">
+                <div class="solution-card">
+                    <h3 class="solution-title">
+                        <span class="checkmark">✓</span>
+                        Instalação 1+2
+                    </h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+                        <div><strong>PV:</strong> 42,5 kWp</div>
+                        <div><strong>Baterias:</strong> 250 kWh</div>
+                        <div><strong>Autonomia:</strong> <span class="good-value">95,1%</span></div>
+                        <div><strong>Autoconsumo:</strong> <span class="good-value">66,2%</span></div>
+                        <div><strong>ROI:</strong> <span class="good-value">6,50%</span></div>
+                        <div><strong>Payback:</strong> 15,4 anos</div>
+                    </div>
+                    <p style="background: var(--light-green); padding: var(--spacing-sm); border-radius: 8px; text-align: center; font-weight: 600;">Poupança anual estimada: 8.240 €</p>
+                </div>
+                <div class="solution-card">
+                    <h3 class="solution-title">
+                        <span class="checkmark">✓</span>
+                        Instalação 3
+                    </h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+                        <div><strong>PV Total:</strong> 35,0 kWp</div>
+                        <div><strong>Baterias:</strong> 240 kWh</div>
+                        <div><strong>Autonomia:</strong> <span class="good-value">96,1%</span></div>
+                        <div><strong>Autoconsumo:</strong> <span class="good-value">75,1%</span></div>
+                        <div><strong>ROI:</strong> <span class="good-value">5,99%</span></div>
+                        <div><strong>Payback:</strong> 16,7 anos</div>
+                    </div>
+                    <p style="background: var(--light-green); padding: var(--spacing-sm); border-radius: 8px; text-align: center; font-weight: 600;">Poupança anual estimada: 7.308 €</p>
+                    <p style="margin-top: var(--spacing-xs); font-size: var(--font-size-small); color: var(--gray-medium); text-align: center;">PV Novo: 17,6 kWp (aproveitamento de 17,4 kWp existente)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Dashboard de Métricas -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Dashboard de Métricas Principais</h2>
+                <p class="slide-subtitle">Indicadores de desempenho das soluções recomendadas</p>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-quadrant">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Autonomia Energética</h3>
+                    <div class="gauge" style="--percentage: 95.6">
+                        <div class="gauge-fill"></div>
+                    </div>
+                    <p style="font-size: var(--font-size-xl); font-weight: 700; color: var(--accent-green); margin-bottom: var(--spacing-xs);">95,6%</p>
+                    <p style="color: var(--gray-medium); font-size: var(--font-size-small);">Média das instalações<br>Meta: ≥95% ✓</p>
+                </div>
+                <div class="kpi-quadrant">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Autoconsumo</h3>
+                    <div class="gauge" style="--percentage: 70.6">
+                        <div class="gauge-fill"></div>
+                    </div>
+                    <p style="font-size: var(--font-size-xl); font-weight: 700; color: var(--accent-green); margin-bottom: var(--spacing-xs);">70,6%</p>
+                    <p style="color: var(--gray-medium); font-size: var(--font-size-small);">Média das instalações<br>Otimização energética</p>
+                </div>
+                <div class="kpi-quadrant">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">ROI Médio</h3>
+                    <div style="display: flex; align-items: center; justify-content: center; height: 60px; margin-bottom: var(--spacing-sm);">
+                        <div style="font-size: 2rem;">📈</div>
+                    </div>
+                    <p style="font-size: var(--font-size-xl); font-weight: 700; color: var(--accent-green); margin-bottom: var(--spacing-xs);">6,25%</p>
+                    <p style="color: var(--gray-medium); font-size: var(--font-size-small);">Retorno atrativo<br>Payback: ~16 anos</p>
+                </div>
+                <div class="kpi-quadrant">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Investimento Total</h3>
+                    <div style="display: flex; align-items: center; justify-content: center; height: 60px; margin-bottom: var(--spacing-sm);">
+                        <div style="font-size: 2rem;">💰</div>
+                    </div>
+                    <p style="font-size: var(--font-size-xl); font-weight: 700; color: var(--primary-blue); margin-bottom: var(--spacing-xs);">253.420 €</p>
+                    <p style="color: var(--gray-medium); font-size: var(--font-size-small);">Ambas as instalações<br>Financiamento disponível</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Análise de Investimento -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Análise de Investimento (CAPEX Breakdown)</h2>
+                <p class="slide-subtitle">Distribuição de custos por componente</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="capexChart"></canvas>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-lg); margin-top: var(--spacing-md);">
+                <div class="content-card">
+                    <h4 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Instalação 1+2: 131.500 €</h4>
+                    <ul style="font-size: var(--font-size-small);">
+                        <li>Baterias LFP: 87.500 € (66,5%)</li>
+                        <li>Estrutura &amp; Cabos: 15.000 € (11,4%)</li>
+                        <li>Módulos FV: 10.000 € (7,6%)</li>
+                        <li>Outros: 19.000 € (14,5%)</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <h4 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Instalação 3: 121.920 €</h4>
+                    <ul style="font-size: var(--font-size-small);">
+                        <li>Baterias LFP: 84.000 € (68,9%)</li>
+                        <li>Estrutura &amp; Cabos: 14.000 € (11,5%)</li>
+                        <li>Módulos FV: 9.500 € (7,8%)</li>
+                        <li>Outros: 14.420 € (11,8%)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Perfil de Produção -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Perfil de Produção e Armazenamento</h2>
+                <p class="slide-subtitle">Fluxos energéticos das soluções recomendadas</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-xl); margin: var(--spacing-lg) 0;">
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Instalação 1+2</h3>
+                    <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                        <div style="background: var(--light-green); padding: var(--spacing-md); border-radius: 50%; width: 120px; height: 120px; margin: 0 auto var(--spacing-sm); display: flex; align-items: center; justify-content: center;">
+                            <span style="font-size: var(--font-size-xxl); font-weight: 700; color: var(--accent-green);">62,5</span>
+                        </div>
+                        <p style="font-weight: 600;">MWh/ano Produção PV</p>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-sm); text-align: center;">
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--accent-green);">27,3</p>
+                            <p style="font-size: var(--font-size-small);">MWh Autoconsumo</p>
+                        </div>
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--primary-blue);">14,1</p>
+                            <p style="font-size: var(--font-size-small);">MWh Armazenado</p>
+                        </div>
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--orange);">21,1</p>
+                            <p style="font-size: var(--font-size-small);">MWh Injetado</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Instalação 3</h3>
+                    <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                        <div style="background: var(--light-green); padding: var(--spacing-md); border-radius: 50%; width: 120px; height: 120px; margin: 0 auto var(--spacing-sm); display: flex; align-items: center; justify-content: center;">
+                            <span style="font-size: var(--font-size-xxl); font-weight: 700; color: var(--accent-green);">51,5</span>
+                        </div>
+                        <p style="font-weight: 600;">MWh/ano Produção PV</p>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-sm); text-align: center;">
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--accent-green);">28,3</p>
+                            <p style="font-size: var(--font-size-small);">MWh Autoconsumo</p>
+                        </div>
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--primary-blue);">10,4</p>
+                            <p style="font-size: var(--font-size-small);">MWh Armazenado</p>
+                        </div>
+                        <div>
+                            <p style="font-size: var(--font-size-large); font-weight: 700; color: var(--orange);">12,8</p>
+                            <p style="font-size: var(--font-size-small);">MWh Injetado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Esquema Unifilar -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Esquema Unifilar Simplificado</h2>
+                <p class="slide-subtitle">Arquitetura técnica da solução</p>
+            </div>
+            <div style="display: flex; justify-content: center; align-items: center; height: 400px; background: var(--light-green); border-radius: 12px; margin: var(--spacing-lg) 0;">
+                <div style="text-align: center;">
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-xl); align-items: center; max-width: 800px;">
+                        <!-- PV -->
+                        <div style="text-align: center;">
+                            <div style="background: var(--white); border: 3px solid var(--accent-green); border-radius: 12px; padding: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-xs);">☀️</div>
+                                <strong>Painéis PV</strong>
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: var(--gray-dark);">42,5 kWp / 35,0 kWp</div>
+                        </div>
+                        
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: var(--primary-blue);">→</div>
+                        
+                        <!-- Hybrid Inverter -->
+                        <div style="text-align: center;">
+                            <div style="background: var(--white); border: 3px solid var(--primary-blue); border-radius: 12px; padding: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-xs);">⚡</div>
+                                <strong>Inversor Híbrido</strong>
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: var(--gray-dark);">DC/AC + EMS</div>
+                        </div>
+                        
+                        <!-- Arrow -->
+                        <div style="font-size: 2rem; color: var(--primary-blue);">→</div>
+                    </div>
+                    
+                    <!-- Second row -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-xl); align-items: center; max-width: 600px; margin: var(--spacing-lg) auto 0;">
+                        <!-- Battery -->
+                        <div style="text-align: center;">
+                            <div style="background: var(--white); border: 3px solid var(--orange); border-radius: 12px; padding: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-xs);">🔋</div>
+                                <strong>Baterias LFP</strong>
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: var(--gray-dark);">250 / 240 kWh</div>
+                        </div>
+                        
+                        <!-- Loads -->
+                        <div style="text-align: center;">
+                            <div style="background: var(--white); border: 3px solid var(--gray-medium); border-radius: 12px; padding: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-xs);">🏭</div>
+                                <strong>Cargas</strong>
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: var(--gray-dark);">Viveiros</div>
+                        </div>
+                        
+                        <!-- Grid -->
+                        <div style="text-align: center;">
+                            <div style="background: var(--white); border: 3px solid var(--red); border-radius: 12px; padding: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-xs);">🔌</div>
+                                <strong>Rede Elétrica</strong>
+                            </div>
+                            <div style="font-size: var(--font-size-small); color: var(--gray-dark);">Backup &amp; Export</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Retorno do Investimento -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Retorno do Investimento</h2>
+                <p class="slide-subtitle">Análise financeira a 25 anos</p>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instalação</th>
+                            <th>CAPEX (€)</th>
+                            <th>Poupança Anual (€)</th>
+                            <th>ROI (%)</th>
+                            <th>Payback (anos)</th>
+                            <th>VPL 25 anos (€)</th>
+                            <th>TIR (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight-row">
+                            <td><strong>Instalação 1+2</strong></td>
+                            <td>131.500</td>
+                            <td class="good-value">8.240</td>
+                            <td class="good-value">6,50</td>
+                            <td>15,4</td>
+                            <td class="good-value">74.820</td>
+                            <td class="good-value">6,8</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Instalação 3</strong></td>
+                            <td>121.920</td>
+                            <td class="good-value">7.308</td>
+                            <td class="good-value">5,99</td>
+                            <td>16,7</td>
+                            <td class="good-value">60.280</td>
+                            <td class="good-value">6,2</td>
+                        </tr>
+                        <tr style="background: var(--light-green); font-weight: 700;">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="good-value">253.420</td>
+                            <td class="good-value">15.548</td>
+                            <td class="good-value">6,25</td>
+                            <td>16,0</td>
+                            <td class="good-value">135.100</td>
+                            <td class="good-value">6,5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="content-card" style="margin-top: var(--spacing-lg);">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Timeline de Retorno (25 anos)</h3>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-sm); text-align: center;">
+                    <div class="timeline-item">
+                        <strong>Anos 1-5</strong><br>
+                        <small>Amortização inicial</small>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Anos 6-15</strong><br>
+                        <small>Recuperação CAPEX</small>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Anos 16-20</strong><br>
+                        <small>Lucro líquido</small>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Anos 21-25</strong><br>
+                        <small>ROI consolidado</small>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Pós-25 anos</strong><br>
+                        <small>Extensão vida útil</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Análise de Sensibilidade -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Análise de Sensibilidade</h2>
+                <p class="slide-subtitle">Impacto de variações nos principais parâmetros</p>
+            </div>
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Variação do Preço da Energia</h3>
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <span>Pessimista (-20%): 0,16 €/kWh</span>
+                            <span class="attention-value">ROI: 4,8%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <span>Base: 0,20 €/kWh</span>
+                            <span class="good-value">ROI: 6,25%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Otimista (+20%): 0,24 €/kWh</span>
+                            <span class="good-value">ROI: 7,8%</span>
+                        </div>
+                    </div>
+                    <p style="font-size: var(--font-size-small); color: var(--gray-medium);">O projeto mantém viabilidade mesmo com redução de 20% nos preços</p>
+                </div>
+                
+                <div class="content-card">
+                    <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Variação do Consumo</h3>
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <span>Redução 15%:</span>
+                            <span class="attention-value">Autonomia: 97%+</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <span>Cenário Base:</span>
+                            <span class="good-value">Autonomia: 95,6%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Aumento 15%:</span>
+                            <span class="attention-value">Autonomia: 89%</span>
+                        </div>
+                    </div>
+                    <p style="font-size: var(--font-size-small); color: var(--gray-medium);">Sistema tem margem para aumento de consumo mantendo alta autonomia</p>
+                </div>
+            </div>
+            
+            <div class="content-card" style="margin-top: var(--spacing-lg);">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Cenários de Rentabilidade</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); text-align: center;">
+                    <div style="background: #f8d7da; padding: var(--spacing-md); border-radius: 8px;">
+                        <h4 style="color: var(--red); margin-bottom: var(--spacing-sm);">Pessimista</h4>
+                        <p><strong>ROI:</strong> 4,5-5,5%</p>
+                        <p><strong>Payback:</strong> 18-22 anos</p>
+                        <p style="font-size: var(--font-size-small); margin-top: var(--spacing-xs);">Preços baixos, consumos reduzidos</p>
+                    </div>
+                    <div style="background: var(--light-green); padding: var(--spacing-md); border-radius: 8px;">
+                        <h4 style="color: var(--accent-green); margin-bottom: var(--spacing-sm);">Base</h4>
+                        <p><strong>ROI:</strong> 6,0-6,5%</p>
+                        <p><strong>Payback:</strong> 15-17 anos</p>
+                        <p style="font-size: var(--font-size-small); margin-top: var(--spacing-xs);">Cenário atual de mercado</p>
+                    </div>
+                    <div style="background: #d1ecf1; padding: var(--spacing-md); border-radius: 8px;">
+                        <h4 style="color: var(--primary-blue); margin-bottom: var(--spacing-sm);">Otimista</h4>
+                        <p><strong>ROI:</strong> 7,5-8,5%</p>
+                        <p><strong>Payback:</strong> 12-15 anos</p>
+                        <p style="font-size: var(--font-size-small); margin-top: var(--spacing-xs);">Escalada de preços energéticos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Conclusões -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">Conclusões &amp; Próximos Passos</h2>
+                <p class="slide-subtitle">Síntese e implementação</p>
+            </div>
+            <div class="content-card" style="margin-bottom: var(--spacing-lg);">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Principais Conclusões</h3>
+                <ul class="conclusions-list">
+                    <li>Viabilidade técnica e económica comprovada para ambas as instalações</li>
+                    <li>Meta de 95% de autonomia energética alcançável com as soluções propostas</li>
+                    <li>ROI atrativo de 6,25% com payback médio de 16 anos</li>
+                    <li>Redução significativa da dependência da rede elétrica (&gt;95%)</li>
+                    <li>Sistemas modulares permitem implementação faseada</li>
+                    <li>Tecnologia LFP garante segurança e longevidade</li>
+                </ul>
+            </div>
+            
+            <div class="next-steps">
+                <h3 style="color: var(--primary-blue); margin-bottom: var(--spacing-md);">Próximos Passos</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md);">
+                    <div class="timeline-item">
+                        <h4>Fase 1 (Novembro 2025)</h4>
+                        <ul style="margin-top: var(--spacing-xs); padding-left: var(--spacing-md);">
+                            <li>Levantamento detalhado in loco</li>
+                            <li>Verificação de sombreamentos</li>
+                            <li>Avaliação da capacidade estrutural</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Fase 2 (Dezembro 2025)</h4>
+                        <ul style="margin-top: var(--spacing-xs); padding-left: var(--spacing-md);">
+                            <li>Verificar compatibilidade inversores (Inst. 3)</li>
+                            <li>Solicitar propostas detalhadas</li>
+                            <li>Elaborar projeto executivo</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid #ccc;">
+                    <p style="font-weight: 600; color: var(--primary-blue);">Cronograma de instalação: Q1-Q2 2026</p>
+                    <p style="font-size: var(--font-size-small); color: var(--gray-medium);">Sujeito a aprovações e licenciamentos necessários</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">‹</button>
+        <span class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">18</span>
+        </span>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">›</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+        
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = index + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+            
+            // Initialize charts when specific slides are shown
+            if (index === 9) { // Slide 10 - Autonomy Chart
+                setTimeout(() => initAutonomyChart(), 100);
+            } else if (index === 12) { // Slide 13 - CAPEX Chart
+                setTimeout(() => initCapexChart(), 100);
+            }
+        }
+        
+        function changeSlide(direction) {
+            const newIndex = currentSlideIndex + direction;
+            if (newIndex >= 0 && newIndex < totalSlides) {
+                currentSlideIndex = newIndex;
+                showSlide(currentSlideIndex);
+            }
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+        
+        // Initialize charts
+        function initAutonomyChart() {
+            const ctx = document.getElementById('autonomyChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Instalação 1+2',
+                        data: [
+                            {x: 99, y: 5, label: 'Maior Autonomia'},
+                            {x: 92, y: 10, label: 'Maior Autoconsumo'},
+                            {x: 95, y: 7, label: 'Menor Injeção ⭐'},
+                            {x: 90, y: 12, label: 'Melhor ROI'},
+                            {x: 88, y: 11, label: 'Menor Investimento'}
+                        ],
+                        backgroundColor: '#1FB8CD',
+                        borderColor: '#1FB8CD',
+                        pointRadius: 8
+                    }, {
+                        label: 'Instalação 3',
+                        data: [
+                            {x: 98, y: 6, label: 'Maior Autonomia'},
+                            {x: 90, y: 12, label: 'Maior Autoconsumo'},
+                            {x: 95, y: 8, label: 'Menor Injeção ⭐'},
+                            {x: 92, y: 14, label: 'Melhor ROI'},
+                            {x: 88, y: 10, label: 'Menor Investimento'}
+                        ],
+                        backgroundColor: '#FFC185',
+                        borderColor: '#FFC185',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Autonomia vs ROI - Comparação de Cenários'
+                        },
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Autonomia (%)'
+                            },
+                            min: 85,
+                            max: 100
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'ROI (%)'
+                            },
+                            min: 0,
+                            max: 16
+                        }
+                    }
+                }
+            });
+        }
+        
+        function initCapexChart() {
+            const ctx = document.getElementById('capexChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Baterias LFP', 'Estrutura & Cabos', 'Módulos FV', 'Inversores/PCS', 'Proteções', 'EMS & Monitorização'],
+                    datasets: [{
+                        label: 'Instalação 1+2',
+                        data: [87500, 15000, 10000, 10000, 4000, 5000],
+                        backgroundColor: ['#1FB8CD', '#FFC185', '#B4413C', '#ECEBD5', '#5D878F', '#DB4545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribuição de Custos CAPEX - Instalação 1+2'
+                        },
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize presentation
+        showSlide(0);
+    </script>
+</body>
+</html>
